@@ -1,22 +1,29 @@
-# Documentación del proyecto
+# 📚 Documentación del Proyecto
 
-A continuación se listan los documentos técnica realizados para el proyecto de la asignatura de EGC (en PDF):
+A continuación se listan los documentos técnicos realizados para el proyecto de la asignatura de EGC:
 
-## Acta Fundacional
+---
 
-**[Acta Fundacional](https://github.com/track-hub-team/track-hub-2/blob/main/docs/Acta%20Fundacional%20EGC%20(track-hub-2).pdf)**
-## Metodología para la Gestión de Issues
+## 📄 Documentos PDF
 
-**[Metodología para la Gestión de Issues]**
-## Diario del Equipo
+### 📝 Acta Fundacional  
+📎 **[Abrir PDF](https://github.com/track-hub-team/track-hub-2/blob/main/docs/Acta%20Fundacional%20EGC%20(track-hub-2).pdf)**
 
-**[Diario del Equipo]**
-## Documento del Proyecto
+### 🧩 Metodología para la Gestión de Issues  
+📎 **[Abrir PDF](URL_DEL_PDF)**
 
-**[Documento del Proyecto]**
-## Entorno de Despliegue
+### 📘 Diario del Equipo  
+📎 **[Abrir PDF](URL_DEL_PDF)**
 
-**[Entorno de Despliegue]**
-## Vídeo demostración
+### 📂 Documento del Proyecto  
+📎 **[Abrir PDF](URL_DEL_PDF)**
 
-**[Vídeo demostración]**
+### 🖥️ Entorno de Despliegue  
+📎 **[Abrir PDF](URL_DEL_PDF)**
+
+---
+
+## 🎥 Vídeo de la demostración  
+▶️ **[Ver vídeo](URL_DEL_VIDEO)**
+
+---
