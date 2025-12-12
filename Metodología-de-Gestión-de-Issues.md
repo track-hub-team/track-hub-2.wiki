@@ -1,5 +1,3 @@
-# Metodología de Gestión de Issues
-
 ## 1. Introducción
 Este documento define el proceso formal para la gestión de tareas en el repositorio `track-hub-2`. El objetivo es estandarizar el flujo de trabajo, asegurar la trazabilidad de los cambios y mantener la calidad del código mediante el uso de Integración Continua (CI).
 
