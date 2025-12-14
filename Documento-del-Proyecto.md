@@ -92,6 +92,8 @@ TrackHub es una plataforma web diseñada para el almacenamiento, gestión y visu
 
 La aplicación está construida sobre **Python 3.12** y el framework **Flask**, utilizando **MariaDB** como sistema gestor de base de datos relacional. La arquitectura modular se gestiona mediante **Rosemary**, una herramienta CLI desarrollada por DiversoLab que facilita la creación de módulos, gestión de migraciones con Alembic, ejecución de tests y composición de entornos mediante docker-compose.
 
+---
+
 ### Arquitectura Modular
 
 El proyecto sigue un patrón arquitectónico modular estricto donde cada módulo es autónomo y encapsula sus propias rutas (Blueprint de Flask), servicios, repositorios, modelos, formularios, templates y tests. Los módulos principales son:
@@ -109,6 +111,8 @@ El proyecto sigue un patrón arquitectónico modular estricto donde cada módulo
 - **public**: Landing page y contenido estático.
 - **team**: Gestión de equipos y colaboración (heredado de UVLHub, pendiente de evolución).
 - **fakenodo**: Mock local de la API de Zenodo para desarrollo y testing.
+
+---
 
 ### Modelo de Datos Polimórfico
 
@@ -128,6 +132,8 @@ Las subclases `UVLDataset` y `GPXDataset` heredan de `BaseDataset` y sobrescribe
 - **Métodos de cálculo**: `GPXDataset` implementa `calculate_total_distance()`, `calculate_total_elevation_gain()`, etc., mientras que `UVLDataset` calcula `total_features` y `total_constraints`.
 
 Esta arquitectura permite que el código de alto nivel (vistas, servicios) trabaje con `BaseDataset` de forma genérica, delegando comportamientos específicos a las subclases mediante polimorfismo.
+
+---
 
 ### Sistema de Versionado Semántico
 
@@ -149,6 +155,8 @@ El método `compare_with(other_version)` implementa un algoritmo de diff que ide
 
 El resultado se serializa como JSON y se renderiza en la vista `versioning/compare.html` con una visualización tipo diff de GitHub.
 
+---
+
 ### Motor de Búsqueda Dinámica (Explore)
 
 El módulo `explore` proporciona un sistema de filtrado avanzado que acepta múltiples criterios simultáneos:
@@ -162,6 +170,8 @@ El módulo `explore` proporciona un sistema de filtrado avanzado que acepta múl
 
 La búsqueda se implementa mediante QueryBuilder de SQLAlchemy con filtros dinámicos aplicados según los parámetros recibidos. Los resultados se paginan y se renderizan con una UI responsive que muestra cards con información resumida de cada dataset.
 
+---
+
 ### Algoritmo de Recomendación
 
 El sistema de recomendaciones (`RecommendationRepository.get_related_datasets()`) utiliza un scoring ponderado basado en:
@@ -173,6 +183,8 @@ El sistema de recomendaciones (`RecommendationRepository.get_related_datasets()`
 
 El algoritmo ejecuta una única query optimizada con JOINs y agrupa los candidatos, calcula el score para cada uno y devuelve los top-N ordenados. Se muestra en la página de detalle de cada dataset bajo el título "Datasets Relacionados".
 
+---
+
 ### Módulo Trending
 
 El módulo `trending` identifica los datasets más populares en un periodo configurable mediante agregaciones SQL:
@@ -183,16 +195,30 @@ El módulo `trending` identifica los datasets más populares en un periodo confi
 
 Los resultados se cachean en una vista dedicada (`trending/index.html`) con un widget de "Top 10" que se actualiza periódicamente. Solo se consideran datasets publicados (con DOI).
 
+---
+
 ### Integración con Zenodo/Fakenodo
 
 El módulo `zenodo` implementa un cliente HTTP que abstrae la comunicación con la API REST de Zenodo para:
 
-1. Crear un **deposition** (draft) en Zenodo.
+1. Crear un **deposition** (draft) en Zenodo/Fakenodo.
 2. Subir archivos del dataset.
 3. Actualizar metadatos (autores, título, descripción, tipo de publicación).
 4. Publicar el deposition y obtener un **DOI persistente**.
 
-En entornos de desarrollo/testing, el sistema apunta a **Fakenodo** (microservicio mock desplegado en Render) que simula las respuestas de Zenodo sin requerir credenciales reales ni consumir cuota de API. La configuración se gestiona mediante variables de entorno (`ZENODO_BASE_URL`, `ZENODO_ACCESS_TOKEN`).
+Dado que la API oficial de Zenodo tiene restricciones de cuota, requiere autenticación compleja y no está disponible en entornos de desarrollo sin conexión, el proyecto utiliza **Fakenodo** como servicio alternativo que simula las respuestas básicas de la API de Zenodo. Fakenodo no es un simple mock de testing, sino un **servicio HTTP funcional** que implementa la lógica básica de Zenodo:
+
+- **Edición de metadatos sin cambios en archivos** → No genera nuevo DOI (mantiene el DOI existente).
+- **Cambio/adición de archivos + publicación** → Genera un nuevo DOI y crea una nueva versión del dataset.
+
+La configuración del servicio se gestiona mediante la variable de entorno `ZENODO_BASE_URL`, que puede apuntar a:
+- `https://zenodo.org/api` (producción real).
+- `https://fakenodo.onrender.com` (servicio compartido desplegado en Render para desarrollo/staging).
+- `http://localhost:5001` (instancia local de Fakenodo para testing sin conexión).
+
+Este diseño permite desarrollar y probar toda la integración con Zenodo sin consumir cuota de API ni requerir credenciales reales, manteniendo la compatibilidad total con el servicio oficial.
+
+---
 
 ### Persistencia en Render
 
@@ -203,13 +229,19 @@ Render (plan gratuito) no proporciona almacenamiento persistente. Para soluciona
 
 Este mecanismo garantiza que los datos persistan entre redespliegues y periodos de inactividad sin incurrir en costes de almacenamiento adicional.
 
+---
+
 ### Cambios Desarrollados sobre UVLHub
 
 A continuación se enumeran explícitamente las evoluciones realizadas sobre la base de código original:
 
+---
+
 #### 1. Transformación UVLHub → TrackHub con Compatibilidad Polimórfica
 
 Se refactorizó el modelo de datos para soportar múltiples tipos de datasets mediante herencia polimórfica. `BaseDataset` actúa como clase padre compartida, permitiendo que `GPXDataset` y `UVLDataset` coexistan en la misma tabla con comportamientos especializados.
+
+---
 
 #### 2. Sistema de Versionado Semántico Completo (vX.Y.Z)
 
@@ -219,12 +251,16 @@ Implementación desde cero de un módulo de versionado con soporte para:
 - Almacenamiento de snapshots de archivos con checksums.
 - Versionado diferenciado para GPX (estadísticas de ruta) y UVL (métricas de features).
 
+---
+
 #### 3. Historial y Comparación de Versiones
 
 Desarrollo de una interfaz de usuario y un algoritmo de diff que permite:
 
 - Ver el historial completo de versiones de un dataset.
 - Comparar dos versiones arbitrarias identificando archivos añadidos/modificados/eliminados y cambios en estadísticas específicas del tipo de dataset.
+
+---
 
 #### 4. Búsqueda Dinámica Avanzada (Explore)
 
@@ -234,17 +270,25 @@ Rediseño completo del módulo de exploración para soportar:
 - Búsqueda textual en tiempo real.
 - UI responsive con cards informativos.
 
+---
+
 #### 5. Módulo de Recomendaciones
 
 Implementación de un algoritmo de scoring ponderado que sugiere datasets relacionados basándose en similitud de autores, tags, popularidad y recencia.
+
+---
 
 #### 6. Módulo Trending Datasets
 
 Desarrollo de un sistema de métricas que identifica datasets populares mediante agregaciones SQL optimizadas con scoring híbrido configurable.
 
+---
+
 #### 7. Despliegue en Render con Persistencia
 
 Diseño e implementación de un sistema de sincronización Git automática (`sync_uploads.sh`) que resuelve el problema de almacenamiento efímero en Render sin costes adicionales.
+
+---
 
 #### 8. Ciclo Completo de Despliegue Continuo (CD)
 
@@ -253,6 +297,8 @@ Configuración de workflows de GitHub Actions para:
 - Build y push de imágenes Docker a Docker Hub.
 - Despliegue automatizado en Render mediante deploy hooks.
 - Separación de entornos Staging (push a trunk) y Producción (releases).
+
+---
 
 #### 9. Aumento de Cobertura de Tests
 
@@ -263,9 +309,9 @@ Implementación de suites de pruebas completas alcanzando un 70% de cobertura me
 - Tests E2E con Selenium para validación de UI.
 - Tests de carga con Locust para endpoints críticos.
 
+---
+
 #### 10. Integración con Fakenodo
 
-Incorporación del microservicio Fakenodo (desarrollado por track-hub-1) como mock de Zenodo, desplegado en Render y accesible para ambos equipos en fase de desarrollo.
-
-
+Incorporación del microservicio **Fakenodo** (desarrollado por track-hub-1) como servicio funcional que sustituye a Zenodo en entornos de desarrollo y testing. Fakenodo implementa los endpoints mínimos necesarios (crear registros, publicar, listar versiones) respetando la lógica básica de versionado de Zenodo: editar metadatos no genera nuevo DOI, pero modificar archivos y publicar sí genera una nueva versión con DOI único. El servicio fue desplegado en Render ([https://fakenodo.onrender.com](https://fakenodo.onrender.com)) y es accesible para ambos equipos mediante configuración de variable de entorno `ZENODO_BASE_URL`.
 
