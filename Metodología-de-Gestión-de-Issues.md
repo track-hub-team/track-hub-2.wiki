@@ -42,6 +42,7 @@ Toda unidad de trabajo debe nacer como una Issue en GitHub.
 1.  Navegar a la pestaña **Issues** > **New Issue**.
 2.  Seleccionar la **Template** adecuada (Bug Report o Feature Request).
 3.  Cumplimentar la descripción detallada.
+4.  Asignar la tarea (`Assignee`) a un desarrollador.
 4.  Asignar las etiquetas (`Label`) correspondientes.
 
 ### Paso 2: Selección y Branching
