@@ -16,11 +16,11 @@ El despliegue utiliza el plan gratuito de Render, lo que implica dos consideraci
 
 ## 3. Enlaces a los Entornos
 
-### 🟡 Entorno de Staging (Pruebas)
+### 3.1. Entorno de Staging (Pruebas)
 Este entorno refleja el estado actual de la rama `trunk`. Es donde se prueban las últimas funcionalidades integradas.
 *   **URL**: [https://track-hub-2-staging.onrender.com](https://track-hub-2-staging.onrender.com)
 
-### 🟢 Entorno de Producción
+### 3.2. Entorno de Producción
 Este entorno refleja la última versión estable (Release) del proyecto.
 *   **URL**: [https://track-hub-2.onrender.com](https://track-hub-2.onrender.com)
 
