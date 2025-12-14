@@ -25,4 +25,5 @@
 * [Despliegue del sistema en pre-producción](https://track-hub-2-staging.onrender.com)
 * [Despliegue del sistema en producción](https://track-hub-2.onrender.com)
 * [Despliegue de Fakenodo](https://fakenodo.onrender.com)
-`Nota: para acceder al despliegue, ver Entornos de Despliegue`
+
+`Nota: para acceder al despliegue, ver [Entornos de Despliegue](https://github.com/track-hub-team/track-hub-2/wiki/Entornos-de-Despliegue)`
