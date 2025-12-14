@@ -1,6 +1,8 @@
 ## 1. Introducción
 El proyecto cuenta con un sistema de Despliegue Continuo (CD) que mantiene dos entornos activos y accesibles públicamente alojados en la plataforma **Render**. Estos entornos permiten evaluar la funcionalidad del sistema en diferentes fases de desarrollo.
 
+---
+
 ## 2. Instrucciones de Acceso (Importante)
 
 El despliegue utiliza el plan gratuito de Render, lo que implica dos consideraciones críticas para la evaluación:
