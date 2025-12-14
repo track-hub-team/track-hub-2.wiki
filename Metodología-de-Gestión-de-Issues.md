@@ -46,9 +46,8 @@ Toda unidad de trabajo debe nacer como una Issue en GitHub.
 
 ### Paso 2: Selección y Branching
 Cuando un desarrollador esté listo para comenzar una tarea:
-1.  Asignarse la Issue a sí mismo en GitHub ("Assignees") si no se asignó durante la creación.
-2.  Mover la tarjeta del estado **Backlog** a **In Progress** en el Project Board.
-3.  Crear una rama en el repositorio remoto a partir de la rama `trunk`. La nomenclatura de la rama debe seguir el formato:
+1.  Mover la tarjeta del estado **Backlog** a **In Progress** en el Project Board.
+2.  Crear una rama en el repositorio remoto a partir de la rama `trunk`. La nomenclatura de la rama debe seguir el formato:
     *   `feature/nombre-descriptivo-tarea`
     *   `bugfix/nombre-del-fallo`
     *   `hotfix/nombre-del-parche`
