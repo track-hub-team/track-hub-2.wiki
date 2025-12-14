@@ -15,8 +15,10 @@
 
 # Enlaces a la documentación
 
-* uno
-* dos
+* Documento del Proyecto 
+* Diario del Equipo
+* Entornos de Despliegue
+* Metodología de Gestión de Issues
 
 # Enlaces de interés
 
