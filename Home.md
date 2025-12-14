@@ -10,7 +10,7 @@
 | Nombre | Rol Principal | GitHub User | Implicación |
 | :--- | :--- | :--- | :--- |
 | **Borrego González, Adolfo** | Coordinador, Desarrollador | [adolfoborrego](https://github.com/adolfoborrego) | 10 |
-| **Muñoz Pérez, Roberto** | Desarrollador | [robmunnper](https://github.com/robmunnper) | 6 |
+| **Muñoz Pérez, Roberto** | Desarrollador | [robmunnper](https://github.com/robmunnper) | 7 |
 | **Sánchez Carmona, Germán** | Coordinador, Desarrollador | [germansanchezz](https://github.com/germansanchezz) | 10 |
 
 # Enlaces a la documentación
