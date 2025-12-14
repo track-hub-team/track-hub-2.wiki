@@ -1,4 +1,4 @@
-# Sobre el Equipo
+# Documentación Técnica track‐hub‐2
 
 * Nombre del proyecto: track-hub-2
 * Grupo: 1
