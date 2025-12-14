@@ -15,10 +15,11 @@
 
 # Enlaces a la documentación
 
-* Documento del Proyecto 
-* Diario del Equipo
-* Entornos de Despliegue
-* Metodología de Gestión de Issues
+* [Acta Fundacional](https://github.com/track-hub-team/track-hub-2/blob/main/docs/Acta%20Fundacional%20EGC%20(track-hub-2).pdf)
+* [Documento del Proyecto](https://github.com/track-hub-team/track-hub-2/wiki/Documento-del-Proyecto)
+* [Diario del Equipo](https://github.com/track-hub-team/track-hub-2/wiki/Diario-del-Equipo)
+* [Entornos de Despliegue](https://github.com/track-hub-team/track-hub-2/wiki/Entornos-de-Despliegue)
+* [Metodología de Gestión de Issues](https://github.com/track-hub-team/track-hub-2/wiki/Metodolog%C3%ADa-de-Gesti%C3%B3n-de-Issues)
 
 # Enlaces de interés
 
