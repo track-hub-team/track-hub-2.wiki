@@ -1,0 +1,28 @@
+# Sobre el Equipo
+
+* Nombre del proyecto: track-hub-2
+* Grupo: 1
+* Tutor: David Romero Organvídez
+* Curso académico: 2025/2026
+* Asignatura: Evolución y Gestión de la Configuración
+* Miembros del equipo:
+
+| Nombre | Rol Principal | GitHub User | Implicación |
+| :--- | :--- | :--- | :--- |
+| **Borrego González, Adolfo** | Coordinador, Desarrollador | [adolfoborrego](https://github.com/adolfoborrego) | 10 |
+| **Muñoz Pérez, Roberto** | Desarrollador | [robmunnper](https://github.com/robmunnper) | 6 |
+| **Sánchez Carmona, Germán** | Coordinador, Desarrollador | [germansanchezz](https://github.com/germansanchezz) | 10 |
+
+# Enlaces a la documentación
+
+* uno
+* dos
+
+# Enlaces de interés
+
+* [Repositorio de track-hub-2](https://github.com/track-hub-team/track-hub-2)
+* [Repositorio de track-hub-1](https://github.com/track-hub-team/track-hub-1)
+* [Despliegue del sistema en pre-producción](https://track-hub-2-staging.onrender.com)
+* [Despliegue del sistema en producción](https://track-hub-2.onrender.com)
+* [Despliegue de Fakenodo](https://fakenodo.onrender.com)
+`Nota: para acceder al despliegue, ver Entornos de Despliegue`
