@@ -66,7 +66,7 @@ A continuación se detallan las actas de las reuniones en las que se adoptaron d
 * **Acuerdo 2025-02-02:** Se decidió implementar un **mecanismo adicional de persistencia de datos** ante los redespliegues en Render. Dado que el plan gratuito de esta plataforma no proporciona almacenamiento persistente, se desarrollará una solución que permita mantener la integridad de los datos sin incurrir en costes adicionales. Esta medida aproximará la aplicación a un servicio de producción real.
 
 * **Acuerdo 2025-02-03:** Se aprobó la implementación de los siguientes puntos para la evolución de uvlhub en track-hub:
-  - Sistema completo de versionado semántico (vX.Y.Z: X = major, Y = minor, Z = patch), lo que supone **tres Work Items (WIs) adicionales**.
+  - Sistema completo de versionado semántico (vX.Y.Z: X = major, Y = minor, Z = patch).
   - Integración de una librería de visualización de archivos GPX, dado que estos representan rutas GPS y su visualización directa en la aplicación mejorará la experiencia del usuario.
 
 ---
