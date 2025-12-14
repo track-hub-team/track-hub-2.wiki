@@ -80,7 +80,192 @@ El desarrollo se organizó mediante **Trunk-Based Development** con Feature Bran
 
 ### Lecciones Aprendidas
 
-El mayor desafío técnico fue diseñar la solución de persistencia en Render sin comprometer la experiencia del usuario ni la integridad de los datos. La implementación de un daemon de sincronización Git en segundo plano demostró ser robusta, aunque requirió gestión cuidadosa de credenciales y manejo de conflictos en escrituras concurrentes. La integración con track-hub-1, aunque compleja inicialmente por las limitaciones de GitHub, resultó altamente beneficiosa y reforzó la capacidad del equipo para trabajar en entornos colaborativos distribuidos. De repetir el proyecto, se priorizaría establecer desde el inicio un protocolo claro de cherry-pick documentado para facilitar futuras integraciones.
+El verdadero desafío del proyecto no fue tanto la complejidad técnica de los componentes individuales, sino aprender a gestionar un desarrollo software en un **ciclo de vida continuo**. Pasar de un modelo de entregas puntuales a un flujo de trabajo donde cada commit debe pasar por validaciones automáticas (linters, tests, seguridad) y puede desencadenar despliegues en producción requirió un cambio de mentalidad significativo.
 
-TrackHub representa un caso de éxito en la aplicación práctica de principios DevOps, Open Science y arquitectura modular sobre un sistema legacy, demostrando que con las herramientas y metodologías adecuadas es posible transformar un repositorio académico en un servicio web productivo y escalable.
+---
+
+## 5. Descripción del Sistema
+
+### Visión General
+
+TrackHub es una plataforma web diseñada para el almacenamiento, gestión y visualización de rutas GPS en formato GPX, evolucionada desde la arquitectura de **UVLHub** (repositorio de modelos de variabilidad UVL). El sistema mantiene la compatibilidad con archivos UVL mediante herencia polimórfica, permitiendo que ambos tipos de datasets coexistan en la misma base de datos y compartan infraestructura común, pero con lógicas de negocio especializadas.
+
+La aplicación está construida sobre **Python 3.12** y el framework **Flask**, utilizando **MariaDB** como sistema gestor de base de datos relacional. La arquitectura modular se gestiona mediante **Rosemary**, una herramienta CLI desarrollada por DiversoLab que facilita la creación de módulos, gestión de migraciones con Alembic, ejecución de tests y composición de entornos mediante docker-compose.
+
+### Arquitectura Modular
+
+El proyecto sigue un patrón arquitectónico modular estricto donde cada módulo es autónomo y encapsula sus propias rutas (Blueprint de Flask), servicios, repositorios, modelos, formularios, templates y tests. Los módulos principales son:
+
+- **auth**: Autenticación de usuarios (login, registro, recuperación de contraseña).
+- **profile**: Gestión de perfiles de usuario (edición de datos, configuración de cuenta).
+- **dataset**: Núcleo del sistema. Gestiona la creación, edición, visualización y descarga de datasets (tanto GPX como UVL).
+- **versioning**: Sistema de versionado semántico (vX.Y.Z) que permite crear múltiples versiones de un dataset y compararlas.
+- **explore**: Motor de búsqueda y filtrado avanzado de datasets con soporte para búsquedas dinámicas por tipo, etiquetas, tipo de publicación y criterios específicos (distancia para GPX).
+- **recommendation**: Algoritmo de recomendación que sugiere datasets relacionados basándose en autores compartidos, etiquetas y métricas de popularidad.
+- **trending**: Módulo que identifica los datasets más populares según vistas y descargas en periodos configurables (día, semana, mes).
+- **zenodo**: Integración con Zenodo/Fakenodo para la publicación de datasets y asignación de DOIs.
+- **hubfile**: Gestión de archivos individuales dentro de datasets.
+- **featuremodel**: Abstracción para representar modelos de características (UVL).
+- **public**: Landing page y contenido estático.
+- **team**: Gestión de equipos y colaboración (heredado de UVLHub, pendiente de evolución).
+- **fakenodo**: Mock local de la API de Zenodo para desarrollo y testing.
+
+### Modelo de Datos Polimórfico
+
+El sistema utiliza **Single Table Inheritance** (STI) de SQLAlchemy para gestionar múltiples tipos de datasets en una única tabla `data_set`. La clase base `BaseDataset` actúa como raíz polimórfica con un discriminador `dataset_kind` que determina el tipo concreto:
+
+```
+class BaseDataset(db.Model):
+dataset_kind = db.Column(db.String(32), default="uvl")
+# Campos comunes: user_id, ds_meta_data_id, created_at, versions...
+```
+
+
+Las subclases `UVLDataset` y `GPXDataset` heredan de `BaseDataset` y sobrescriben métodos clave:
+
+- **`validate_upload(file_path)`**: Valida si el archivo cumple con el formato esperado (parsing XML para GPX, sintaxis UVL).
+- **`specific_template()`**: Devuelve el nombre de la plantilla Jinja2 específica para renderizar el preview del dataset (mapa interactivo para GPX, árbol de features para UVL).
+- **Métodos de cálculo**: `GPXDataset` implementa `calculate_total_distance()`, `calculate_total_elevation_gain()`, etc., mientras que `UVLDataset` calcula `total_features` y `total_constraints`.
+
+Esta arquitectura permite que el código de alto nivel (vistas, servicios) trabaje con `BaseDataset` de forma genérica, delegando comportamientos específicos a las subclases mediante polimorfismo.
+
+### Sistema de Versionado Semántico
+
+El módulo `versioning` implementa un sistema completo de control de versiones basado en **Semantic Versioning** (MAJOR.MINOR.PATCH). Cada vez que un usuario edita un dataset (añade/elimina archivos, modifica metadatos), el sistema incrementa automáticamente el número de versión según reglas predefinidas:
+
+- **MAJOR (X.0.0)**: Cambios estructurales significativos (eliminación de archivos, cambio de tipo de dataset).
+- **MINOR (X.Y.0)**: Adición de nuevos archivos o rutas.
+- **PATCH (X.Y.Z)**: Correcciones menores (edición de metadatos, reemplazo de archivos).
+
+Cada versión se almacena en la tabla `dataset_version` con un snapshot JSON de los archivos (`files_snapshot`) que incluye checksums para detectar modificaciones. Las subclases `GPXDatasetVersion` y `UVLDatasetVersion` extienden el modelo base añadiendo estadísticas específicas (distancia total, desnivel para GPX; número de features/constraints para UVL).
+
+#### Comparación de Versiones
+
+El método `compare_with(other_version)` implementa un algoritmo de diff que identifica:
+
+- **Archivos añadidos/eliminados/modificados** (comparando nombres y checksums).
+- **Cambios en metadatos** (título, descripción).
+- **Diferencias en estadísticas** (para GPX: distancia recorrida, desnivel; para UVL: features/constraints).
+
+El resultado se serializa como JSON y se renderiza en la vista `versioning/compare.html` con una visualización tipo diff de GitHub.
+
+### Motor de Búsqueda Dinámica (Explore)
+
+El módulo `explore` proporciona un sistema de filtrado avanzado que acepta múltiples criterios simultáneos:
+
+- **Búsqueda textual** en título y descripción.
+- **Filtro por tipo de dataset** (GPX, UVL, todos).
+- **Filtro por tipo de publicación** (artículo, preprint, tesis, etc.).
+- **Filtro por etiquetas** (tags separados por comas).
+- **Filtros específicos para GPX**: rango de distancia (min/max en km), tipo de actividad.
+- **Ordenamiento**: más reciente, más popular (descargas), alfabético.
+
+La búsqueda se implementa mediante QueryBuilder de SQLAlchemy con filtros dinámicos aplicados según los parámetros recibidos. Los resultados se paginan y se renderizan con una UI responsive que muestra cards con información resumida de cada dataset.
+
+### Algoritmo de Recomendación
+
+El sistema de recomendaciones (`RecommendationRepository.get_related_datasets()`) utiliza un scoring ponderado basado en:
+
+- **Autores compartidos (+3 puntos)**: Coincidencia por nombre completo o ORCID.
+- **Etiquetas compartidas (+2 puntos)**: Intersección de tags.
+- **Popularidad (+1 punto normalizado)**: Descargas totales del dataset candidato.
+- **Recencia (0..1 puntos)**: Decaimiento lineal con ventana de 180 días.
+
+El algoritmo ejecuta una única query optimizada con JOINs y agrupa los candidatos, calcula el score para cada uno y devuelve los top-N ordenados. Se muestra en la página de detalle de cada dataset bajo el título "Datasets Relacionados".
+
+### Módulo Trending
+
+El módulo `trending` identifica los datasets más populares en un periodo configurable mediante agregaciones SQL:
+
+- **Métricas soportadas**: vistas, descargas, score híbrido.
+- **Periodos**: últimas 24 horas, última semana, último mes.
+- **Score híbrido (v2)**: `(descargas_1d * 3) + (descargas_periodo * 2) + (vistas_1d * 1) + (vistas_periodo * 0.5)`.
+
+Los resultados se cachean en una vista dedicada (`trending/index.html`) con un widget de "Top 10" que se actualiza periódicamente. Solo se consideran datasets publicados (con DOI).
+
+### Integración con Zenodo/Fakenodo
+
+El módulo `zenodo` implementa un cliente HTTP que abstrae la comunicación con la API REST de Zenodo para:
+
+1. Crear un **deposition** (draft) en Zenodo.
+2. Subir archivos del dataset.
+3. Actualizar metadatos (autores, título, descripción, tipo de publicación).
+4. Publicar el deposition y obtener un **DOI persistente**.
+
+En entornos de desarrollo/testing, el sistema apunta a **Fakenodo** (microservicio mock desplegado en Render) que simula las respuestas de Zenodo sin requerir credenciales reales ni consumir cuota de API. La configuración se gestiona mediante variables de entorno (`ZENODO_BASE_URL`, `ZENODO_ACCESS_TOKEN`).
+
+### Persistencia en Render
+
+Render (plan gratuito) no proporciona almacenamiento persistente. Para solucionar esto, el sistema ejecuta el script `sync_uploads.sh` en el entrypoint de Docker:
+
+1. **Al inicio del contenedor**: Clona un repositorio Git privado que contiene la carpeta `uploads/` con todos los archivos GPX/UVL subidos por usuarios.
+2. **En segundo plano**: Lanza un daemon con `inotifywait` que monitorea cambios en `uploads/` y realiza commits + push automáticos cada vez que se detecta una modificación (escritura, creación, eliminación).
+
+Este mecanismo garantiza que los datos persistan entre redespliegues y periodos de inactividad sin incurrir en costes de almacenamiento adicional.
+
+### Cambios Desarrollados sobre UVLHub
+
+A continuación se enumeran explícitamente las evoluciones realizadas sobre la base de código original:
+
+#### 1. Transformación UVLHub → TrackHub con Compatibilidad Polimórfica
+
+Se refactorizó el modelo de datos para soportar múltiples tipos de datasets mediante herencia polimórfica. `BaseDataset` actúa como clase padre compartida, permitiendo que `GPXDataset` y `UVLDataset` coexistan en la misma tabla con comportamientos especializados.
+
+#### 2. Sistema de Versionado Semántico Completo (vX.Y.Z)
+
+Implementación desde cero de un módulo de versionado con soporte para:
+
+- Creación automática de versiones en cada edición de dataset.
+- Almacenamiento de snapshots de archivos con checksums.
+- Versionado diferenciado para GPX (estadísticas de ruta) y UVL (métricas de features).
+
+#### 3. Historial y Comparación de Versiones
+
+Desarrollo de una interfaz de usuario y un algoritmo de diff que permite:
+
+- Ver el historial completo de versiones de un dataset.
+- Comparar dos versiones arbitrarias identificando archivos añadidos/modificados/eliminados y cambios en estadísticas específicas del tipo de dataset.
+
+#### 4. Búsqueda Dinámica Avanzada (Explore)
+
+Rediseño completo del módulo de exploración para soportar:
+
+- Filtros múltiples simultáneos (tipo, etiquetas, publicación, distancia).
+- Búsqueda textual en tiempo real.
+- UI responsive con cards informativos.
+
+#### 5. Módulo de Recomendaciones
+
+Implementación de un algoritmo de scoring ponderado que sugiere datasets relacionados basándose en similitud de autores, tags, popularidad y recencia.
+
+#### 6. Módulo Trending Datasets
+
+Desarrollo de un sistema de métricas que identifica datasets populares mediante agregaciones SQL optimizadas con scoring híbrido configurable.
+
+#### 7. Despliegue en Render con Persistencia
+
+Diseño e implementación de un sistema de sincronización Git automática (`sync_uploads.sh`) que resuelve el problema de almacenamiento efímero en Render sin costes adicionales.
+
+#### 8. Ciclo Completo de Despliegue Continuo (CD)
+
+Configuración de workflows de GitHub Actions para:
+
+- Build y push de imágenes Docker a Docker Hub.
+- Despliegue automatizado en Render mediante deploy hooks.
+- Separación de entornos Staging (push a trunk) y Producción (releases).
+
+#### 9. Aumento de Cobertura de Tests
+
+Implementación de suites de pruebas completas alcanzando un 70% de cobertura mediante:
+
+- Tests unitarios (pytest) para servicios y repositorios.
+- Tests de integración para flujos completos.
+- Tests E2E con Selenium para validación de UI.
+- Tests de carga con Locust para endpoints críticos.
+
+#### 10. Integración con Fakenodo
+
+Incorporación del microservicio Fakenodo (desarrollado por track-hub-1) como mock de Zenodo, desplegado en Render y accesible para ambos equipos en fase de desarrollo.
+
+
 
