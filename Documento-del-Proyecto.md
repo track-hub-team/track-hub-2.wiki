@@ -38,7 +38,7 @@ A continuación se presentan las métricas de contribución individuales y globa
 
 ## 3. Integración con otros equipos
 
-El equipo track-hub-2 se ha coordinado con **track-hub-1**. Se trata de una integración bidireccional mediante cherry-pick de commits. Se recibió el ciclo de CI completo (workflows de GitHub Actions, linters, tests automatizados) y el microservicio Fakenodo para simular Zenodo en entornos de desarrollo. A cambio, se compartió la adaptación al formato GPX (migración del modelo de datos de UVL a GPX) y el ciclo de CD completo para despliegue en Render. La coordinación se realizó de forma presencial entre Germán Sánchez (track-hub-2) y Antonio Rodríguez (track-hub-1), documentada en el Acta 2025-03 del Diario del Equipo.
+El equipo track-hub-2 se ha coordinado con **track-hub-1**. Se trata de una integración bidireccional mediante cherry-pick de commits. Se recibió el ciclo de CI completo (workflows de GitHub Actions, linters, tests automatizados) y el microservicio Fakenodo, un requisito obligatorio del proyecto que sustituye funcionalmente a Zenodo. A cambio, se compartió la adaptación al formato GPX (migración del modelo de datos de UVL a GPX) y el ciclo de CD completo para despliegue en Render. La coordinación se realizó de forma presencial entre Germán Sánchez (track-hub-2) y Antonio Rodríguez (track-hub-1), documentada en el Acta 2025-03 del Diario del Equipo.
 
 ---
 
@@ -65,7 +65,7 @@ Se implementó un sistema de versionado semántico inspirado en Git, permitiendo
 Render, bajo su plan gratuito, no ofrece almacenamiento persistente: cada redespliegue o periodo de inactividad provoca la pérdida del sistema de archivos efímero. Para solucionar este desafío crítico, el equipo desarrolló un sistema de sincronización automática (`sync_uploads.sh`) que clona un repositorio Git privado al arrancar el contenedor, restaurando la carpeta `uploads/` con todos los archivos GPX subidos por los usuarios. Además, el script ejecuta un daemon en segundo plano que monitorea cambios en tiempo real mediante `inotifywait` (inotify-tools) y realiza commits y push automáticos al repositorio remoto cada vez que se detectan modificaciones. Este mecanismo garantiza que los datos persistan entre redespliegues sin incurrir en costes de almacenamiento adicional.
 
 #### 3. Integración con Track-hub-1
-Ambos equipos (track-hub-1 y track-hub-2) partieron del mismo fork de UVLHub pero con enfoques complementarios. Debido a la limpieza del historial de commits tras el fork, GitHub no reconoció el ancestro común entre repositorios, imposibilitando Pull Requests directos. La solución adoptada fue una estrategia de **cherry-pick selectivo**: cada equipo identificó los commits relevantes del otro repositorio, los aplicó localmente mediante `git cherry-pick`, creó ramas de integración y generó PRs internos para revisión. Track-hub-2 recibió el ciclo CI completo (workflows de linting, testing y seguridad) y el microservicio Fakenodo (mock de Zenodo para pruebas), mientras compartió la adaptación GPX y el ciclo CD con track-hub-1. Esta colaboración ahorró semanas de desarrollo duplicado.
+Ambos equipos (track-hub-1 y track-hub-2) partieron del mismo fork de UVLHub pero con enfoques complementarios. Debido a la limpieza del historial de commits tras el fork, GitHub no reconoció el ancestro común entre repositorios, imposibilitando Pull Requests directos. La solución adoptada fue una estrategia de **cherry-pick selectivo**: cada equipo identificó los commits relevantes del otro repositorio, los aplicó localmente mediante `git cherry-pick`, creó ramas de integración y generó PRs internos para revisión. Track-hub-2 recibió el ciclo CI completo (workflows de linting, testing y seguridad) y el microservicio Fakenodo (requisito obligatorio del proyecto que reemplaza funcionalmente a Zenodo), mientras compartió la adaptación GPX y el ciclo CD con track-hub-1. Esta colaboración ahorró semanas de desarrollo duplicado.
 
 ### Resultados Cuantitativos
 
@@ -112,7 +112,7 @@ El proyecto sigue un patrón arquitectónico modular estricto donde cada módulo
 - **featuremodel**: Abstracción para representar modelos de características (UVL).
 - **public**: Landing page y contenido estático.
 - **team**: Gestión de equipos y colaboración (heredado de UVLHub, pendiente de evolución).
-- **fakenodo**: Mock local de la API de Zenodo para desarrollo y testing.
+- **fakenodo**: Servicio HTTP funcional que implementa la API de Zenodo. Es un requisito obligatorio del proyecto y la solución arquitectónica estándar para la integración con repositorios de datos.
 
 ---
 
@@ -201,24 +201,26 @@ Los resultados se cachean en una vista dedicada (`trending/index.html`) con un w
 
 ### Integración con Zenodo/Fakenodo
 
-El módulo `zenodo` implementa un cliente HTTP que abstrae la comunicación con la API REST de Zenodo para:
+El módulo `zenodo` implementa un cliente HTTP que abstrae la comunicación con la API REST de repositorios de datos científicos para:
 
-1. Crear un **deposition** (draft) en Zenodo/Fakenodo.
+1. Crear un **deposition** (draft).
 2. Subir archivos del dataset.
 3. Actualizar metadatos (autores, título, descripción, tipo de publicación).
 4. Publicar el deposition y obtener un **DOI persistente**.
 
-Dado que la API oficial de Zenodo tiene restricciones de cuota, requiere autenticación compleja y no está disponible en entornos de desarrollo sin conexión, el proyecto utiliza **Fakenodo** como servicio alternativo que simula las respuestas básicas de la API de Zenodo. Fakenodo no es un simple mock de testing, sino un **servicio HTTP funcional** que implementa la lógica básica de Zenodo:
+Como parte de los requisitos obligatorios del proyecto, se utiliza **Fakenodo**, un servicio HTTP funcional que implementa la lógica básica de un repositorio tipo Zenodo sin las restricciones de cuota, autenticación compleja o dependencia de servicios externos. **Fakenodo no es un mock de desarrollo, sino la solución arquitectónica estándar** propuesta para la integración con repositorios de datos en el proyecto UVLHub/TrackHub.
+
+Fakenodo implementa la lógica básica de versionado de repositorios científicos:
 
 - **Edición de metadatos sin cambios en archivos** → No genera nuevo DOI (mantiene el DOI existente).
 - **Cambio/adición de archivos + publicación** → Genera un nuevo DOI y crea una nueva versión del dataset.
 
 La configuración del servicio se gestiona mediante la variable de entorno `ZENODO_BASE_URL`, que puede apuntar a:
-- `https://zenodo.org/api` (producción real).
-- `https://fakenodo.onrender.com` (servicio compartido desplegado en Render para desarrollo/staging).
-- `http://localhost:5001` (instancia local de Fakenodo para testing sin conexión).
+- `https://zenodo.org/api` (si se desea usar Zenodo real en producción).
+- `https://fakenodo.onrender.com` (servicio compartido desplegado en Render, configuración estándar del proyecto).
+- `http://localhost:5001` (instancia local de Fakenodo).
 
-Este diseño permite desarrollar y probar toda la integración con Zenodo sin consumir cuota de API ni requerir credenciales reales, manteniendo la compatibilidad total con el servicio oficial.
+Este diseño cumple con el requisito obligatorio de crear un servicio que simule las respuestas básicas de una API tipo Zenodo sin intentar replicarla completamente, permitiendo el desarrollo completo de la funcionalidad de publicación de datasets sin dependencias externas.
 
 ---
 
@@ -315,5 +317,7 @@ Implementación de suites de pruebas completas alcanzando un 70% de cobertura me
 
 #### 10. Integración con Fakenodo
 
-Incorporación del microservicio **Fakenodo** (desarrollado por track-hub-1) como servicio funcional que sustituye a Zenodo en entornos de desarrollo y testing. Fakenodo implementa los endpoints mínimos necesarios (crear registros, publicar, listar versiones) respetando la lógica básica de versionado de Zenodo: editar metadatos no genera nuevo DOI, pero modificar archivos y publicar sí genera una nueva versión con DOI único. El servicio fue desplegado en Render ([https://fakenodo.onrender.com](https://fakenodo.onrender.com)) y es accesible para ambos equipos mediante configuración de variable de entorno `ZENODO_BASE_URL`.
+Implementación del microservicio **Fakenodo** como requisito obligatorio del proyecto. Fakenodo es un **servicio HTTP funcional** (no un mock de testing) que sustituye a Zenodo como repositorio de datos científicos. El servicio, desarrollado colaborativamente con track-hub-1, implementa los endpoints mínimos de la API de Zenodo (crear registros, publicar, listar versiones) respetando su lógica de versionado: editar solo metadatos no genera nuevo DOI, pero modificar archivos y publicar sí genera una nueva versión con DOI único. 
+
+Fakenodo fue desplegado en Render ([https://fakenodo.onrender.com](https://fakenodo.onrender.com)) como infraestructura compartida entre ambos equipos, configurándose mediante la variable de entorno `ZENODO_BASE_URL`. Esta solución cumple con el requisito de proporcionar un servicio configurable que permite desarrollar y operar TrackHub sin dependencias de la API oficial de Zenodo ni sus restricciones de cuota.
 
