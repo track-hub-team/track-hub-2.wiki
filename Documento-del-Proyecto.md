@@ -357,7 +357,7 @@ Para ilustrar el proceso completo de evolución y gestión de la configuración 
 
 Este cambio, aunque simple, debe seguir el flujo completo de gestión de issues, creación de feature branch, implementación, commit con Conventional Commits, pull request, revisión de código, merge a trunk y despliegue automático en Staging y Producción.
 
-Para una descripción detallada paso a paso de cómo realizar este cambio, incluyendo comandos exactos y políticas de branching, consultar el documento **[Metodología de Gestión de Issues](https://github.com/track-hub-team/track-hub-2/wiki/)** en la Wiki del proyecto.
+Para una descripción detallada paso a paso de cómo realizar este cambio, incluyendo comandos exactos y políticas de branching, consultar el documento **[Metodología de Gestión de Issues](https://github.com/track-hub-team/track-hub-2/wiki/Metodología-de-Gestión-de-Issues)** en la Wiki del proyecto.
 
 
 
