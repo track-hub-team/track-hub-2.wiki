@@ -27,10 +27,12 @@ A continuación se presentan las métricas de contribución individuales y globa
 
 | Miembro del equipo | Horas | Commits | LoC | Test | Issues | Work Item Principal | Dificultad |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
-| [Borrego González, Adolfo](https://github.com/adolfoborrego) | 50h | nn | nn | nn | nn | module | High |
-| [Muñoz Pérez, Roberto](https://github.com/Robmunnper) | 20h | nn | nn | nn | nn | module | Medium |
-| [Sánchez Carmona, Germán](https://github.com/germansanchezz) | 40h | nn | nn | nn | nn | module | High |
-| **TOTAL** | **h** | **** | **** | **** | **** | **Evolución completa de UVLHub a TrackHub** | **H(nn) M(nn)** |
+| [Borrego González, Adolfo](https://github.com/adolfoborrego) | 50h | 30 | 10914++/5729-- | 103 | 16 | [Differences between versions](https://github.com/EGCETSII/uvlhub/issues/87) | High |
+| [Muñoz Pérez, Roberto](https://github.com/Robmunnper) | 20h | 22 | 2033++/615-- | 22 | 7 | [Trending datasets](https://github.com/EGCETSII/uvlhub/issues/100) | Medium |
+| [Sánchez Carmona, Germán](https://github.com/germansanchezz) | 40h | 13 | 883++/352-- | 11 | 8 | [Automatic dataset recommendations](https://github.com/EGCETSII/uvlhub/issues/98) | High |
+| **TOTAL** | **110h** | **66** | **13830++/6696--** | **136** | **31** | **Evolución completa de UVLHub a TrackHub** | **H(2) M(1)** |
+
+<img width="1118" height="574" alt="image" src="https://github.com/user-attachments/assets/c4d29609-8bf5-4351-a856-04f9fef6c14c" />
 
 ---
 
