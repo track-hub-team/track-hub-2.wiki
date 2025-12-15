@@ -32,7 +32,7 @@ A continuación se presentan las métricas de contribución individuales y globa
 | [Sánchez Carmona, Germán](https://github.com/germansanchezz) | 40h | 13 | 883++ 352-- | 11 | 8 | [Automatic dataset recommendations](https://github.com/EGCETSII/uvlhub/issues/98) | High |
 | **TOTAL** | **110h** | **66** | **13833++ 6699--** | **134** | **31** | **Evolución completa de UVLHub a TrackHub** | **H(2) M(1)** |
 
-<img width="1118" height="574" alt="image" src="https://github.com/user-attachments/assets/c4d29609-8bf5-4351-a856-04f9fef6c14c" />
+<img width="1116" height="612" alt="image" src="https://github.com/user-attachments/assets/d1b34ffa-6927-4e3b-8bce-09785c6e08c2" />
 
 ---
 
