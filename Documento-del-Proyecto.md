@@ -535,14 +535,6 @@ Soporte de exportación a formatos adicionales: KML (Google Earth), FIT (Garmin)
 
 Migrar de sincronización Git a un bucket S3-compatible (AWS S3, DigitalOcean Spaces, Cloudflare R2) para manejar datasets de gran tamaño (>1GB). Implementar compresión automática de archivos GPX y caché de previsualizaciones. Esta mejora eliminaría la dependencia de Git LFS y permitiría escalar sin límites de almacenamiento.
 
-**5. Funcionalidades Adicionales de Valor**
-
-Basándose en las issues del repositorio upstream, se identifican como prioritarias:
-- **Contador de descargas** (#105): Métrica de popularidad que incentiva la contribución de rutas de calidad.
-- **Sistema de comentarios** (#101): Feedback colaborativo para mejorar la descripción y calidad de rutas.
-- **Trending datasets** (#100): Sección destacada con rutas más descargadas/populares de la última semana.
-- **Recomendaciones automáticas** (#98): Algoritmo de sugerencia de rutas similares basado en ubicación, dificultad y tipo de actividad.
-
 Estas mejoras consolidarían a TrackHub como la plataforma de referencia para gestión académica y comunitaria de rutas GPS, manteniendo el compromiso con Open Science y la calidad del software.
 
 
