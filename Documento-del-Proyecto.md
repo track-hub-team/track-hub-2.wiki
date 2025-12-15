@@ -70,10 +70,12 @@ Ambos equipos (track-hub-1 y track-hub-2) partieron del mismo fork de UVLHub per
 ### Resultados Cuantitativos
 
 El proyecto alcanzó los siguientes indicadores de calidad:
-- **Cobertura de tests**: 70% mediante pruebas unitarias, de integración, E2E (Selenium) y de carga (Locust).
-- **Líneas de código**: ~2.400 LoC productivas (excluyendo código heredado de UVLHub y librerías externas).
-- **Commits**: 50 commits significativos distribuidos entre 3 desarrolladores.
-- **Issues cerradas**: 23 tareas gestionadas mediante GitHub Projects.
+
+- **Cobertura de tests**: 70% mediante pruebas unitarias, de integración, E2E (Selenium) y de carga (Locust), con un total de **134 tests implementados**.
+- **Líneas de código**: **13.833 líneas añadidas** y **6.699 líneas eliminadas/refactorizadas** (excluyendo código heredado).
+- **Commits**: **66 commits** significativos distribuidos entre 3 desarrolladores.
+- **Issues cerradas**: **31 tareas** gestionadas mediante GitHub Projects.
+- **Horas de desarrollo**: **110 horas** acumuladas entre documentación, desarrollo, testing y coordinación con track-hub-1.
 - **Despliegues activos**: 2 entornos (Staging y Producción) accesibles públicamente en Render.
 
 ### Metodología de Trabajo
