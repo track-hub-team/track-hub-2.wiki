@@ -11,7 +11,7 @@ El despliegue utiliza el plan gratuito de Render, lo que implica dos consideraci
 2.  **Dependencia de Fakenodo**: Para simular las respuestas de la API de Zenodo, utilizamos un microservicio propio ("Fakenodo"). **Es imprescindible "despertar" este servicio primero** para que el flujo de publicación funcione correctamente.
 
 ### Pasos para acceder:
-1.  Abra primero: [https://fakenodo.onrender.com](https://fakenodo.onrender.com) y espere a que cargue.
+1.  Abra primero: [https://fakenodo.onrender.com/health](https://fakenodo.onrender.com/health) y espere a que cargue.
 2.  Una vez activo Fakenodo, acceda al entorno deseado (Staging o Producción) en los enlaces siguientes.
 
 ---
