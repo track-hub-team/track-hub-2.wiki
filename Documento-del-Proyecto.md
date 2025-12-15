@@ -344,8 +344,121 @@ A continuación se describe el ciclo completo que sigue cualquier cambio desde s
 
 ---
 
-### Entorno de desarrollo
+### Entorno de Desarrollo
 
+El desarrollo de Track Hub se llevó a cabo sobre una estructura multiplataforma que permite trabajar en entornos locales, en contenedores Docker y en máquinas virtuales como vagrant, garantizando la reproducibilidad del entorno y facilitando la incorporación de nuevos compañeros al equipo.
+
+#### Stack Tecnológico y Versiones
+
+El proyecto está construido sobre **Python 3.12**, utilizando **Flask 3.1.1** como framework web principal. La persistencia de datos se gestiona mediante **SQLAlchemy 2.0.42** como ORM y **MariaDB/MySQL** como sistema gestor de base de datos relacional. Las migraciones de esquema se gestionan con **Alembic 1.16.4** y **Flask-Migrate 4.1.0**.
+
+Para el procesamiento y validación de archivos GPX, se utiliza la librería **gpxpy 1.6.2**, mientras que el sistema de autenticación se apoya en **Flask-Login 0.6.3**, **Authlib 1.6.1** y **cryptography 45.0.5**. El frontend se sirve mediante **Jinja2 3.1.6** para el renderizado de templates, con soporte para formularios mediante **Flask-WTF 1.2.2** y **WTForms 3.2.1**.
+
+La suite de testing incluye **pytest 8.4.1** con **pytest-cov 6.2.1** para cobertura de código, **Selenium 4.34.2** con **selenium-wire 5.1.0** para pruebas end-to-end, y **Locust 2.37.14** para tests de carga y rendimiento. El análisis estático de código se realiza con **flake8 7.3.0**, **black 25.1.0** para formateo automático, e **isort 6.0.1** para ordenación de imports.
+
+Para el despliegue en producción, se utiliza **Gunicorn 23.0.0** como servidor WSGI detrás de **Nginx** (configurado en contenedores Docker). La integración con repositorios de datos se gestiona mediante un cliente HTTP personalizado que apunta a **Fakenodo** (similar a la API de Zenodo).
+
+#### Configuración del Entorno Local
+
+El proyecto ofrece múltiples opciones de configuración según las preferencias y el sistema operativo del desarrollador:
+
+**1. Entorno Local sin Virtualización**
+
+Para trabajar directamente sobre el sistema operativo host, se requiere:
+- Python 3.12 instalado
+- MariaDB/MySQL Server 8.0+
+- Git 2.40+
+
+Los pasos de instalación son:
+
+```
+# Clonar el repositorio
+git clone https://github.com/track-hub-team/track-hub-2.git
+cd track-hub-2
+
+# Crear entorno virtual de Python
+python3.12 -m venv venv
+source venv/bin/activate  # En Windows: venv\Scripts\activate
+
+# Instalar dependencias
+pip install -r requirements.txt
+
+# Configurar variables de entorno
+cp .env.local.example .env
+
+# Aplicar migraciones de base de datos
+rosemary db:migrate
+
+# Ejecutar seeders (opcional, datos de prueba)
+rosemary db:seed
+
+# Lanzar servidor de desarrollo
+flask run
+```
+
+**2. Entorno con Docker**
+
+Para desarrolladores que prefieren contenedores, el proyecto incluye configuraciones Docker Compose:
+
+```
+# Desarrollo local
+docker compose -f docker/docker-compose.dev.yml up (-d)
+```
+
+Los archivos de configuración `.env.docker.example` deben copiarse a `.env` y ajustarse según el entorno (desarrollo/staging/producción).
+
+**3. Entorno con Vagrant**
+
+Para replicar exactamente el entorno de producción en una máquina virtual:
+
+```
+# Acceder a carpeta vagrant
+cd vagrant
+
+# Levantar VM con Vagrant
+vagrant up
+
+# Conectar a la VM
+vagrant ssh
+
+# El código se sincroniza automáticamente en /vagrant
+```
+
+La configuración de Vagrant está optimizada para desarrollo con Ubuntu 22.04 LTS y provisiona automáticamente todas las dependencias mediante scripts de shell ubicados en `vagrant/`.
+
+#### Rosemary CLI: Herramienta de Gestión del Proyecto
+
+El equipo utilizó **Rosemary**, una herramienta CLI que centraliza las operaciones más comunes del desarrollo. Los comandos principales son:
+
+- `rosemary db:migrate`: Aplica migraciones pendientes de base de datos
+- `rosemary db:reset`: Reinicia la base de datos (desarrollo)
+- `rosemary db:seed`: Carga datos de prueba
+- `rosemary module:new <nombre>`: Genera estructura completa de un módulo nuevo (modelo, servicio, repositorio, routes, templates, tests)
+- `rosemary test`: Ejecuta tests unitarios con pytest
+- `rosemary test:cov`: Genera reporte de cobertura
+- `rosemary selenium`: Ejecuta tests E2E con Selenium
+- `rosemary locust`: Lanza tests de carga
+
+Rosemary abstrae la complejidad de gestionar múltiples entornos y facilita tareas repetitivas, siendo especialmente útil para la generación automática de módulos que respetan la arquitectura del proyecto.
+
+#### Control de Calidad del Código
+
+El proyecto integra **pre-commit** definidos en `.pre-commit-config.yaml` que se ejecutan automáticamente antes de cada commit:
+
+- **black**: Formateo automático del código Python
+- **isort**: Ordenación de imports
+- **flake8**: Linting y detección de errores estilísticos
+- **autoflake**: Eliminación de imports no utilizados
+- **commitlint**: Validación de mensajes de commit según Conventional Commits
+
+La instalación de hooks se realiza con:
+
+```
+pre-commit install
+pre-commit install --hook-type commit-msg
+```
+
+Esto garantiza que todo el código integrado en trunk cumpla con los estándares de calidad definidos por el equipo.
 
 ---
 
