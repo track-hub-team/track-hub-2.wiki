@@ -396,6 +396,16 @@ rosemary db:seed
 flask run
 ```
 
+**Nota importante**: En entorno local, Fakenodo debe ejecutarse como un microservicio independiente en un proceso separado. Por defecto escucha en `http://localhost:5001` y debe estar activo antes de realizar operaciones de publicación de datasets.
+
+```
+# Acceder a la carpeta de Fakenodo
+cd app/modules/fakenodo
+
+# Ejecutar Fakenodo
+python app.py
+```
+
 **2. Entorno con Docker**
 
 Para desarrolladores que prefieren contenedores, el proyecto incluye configuraciones Docker Compose:
@@ -405,13 +415,16 @@ Para desarrolladores que prefieren contenedores, el proyecto incluye configuraci
 docker compose -f docker/docker-compose.dev.yml up (-d)
 ```
 
-Los archivos de configuración `.env.docker.example` deben copiarse a `.env` y ajustarse según el entorno (desarrollo/staging/producción).
+Los archivos de configuración `.env.docker.example` deben copiarse a `.env` y ajustarse según el entorno (desarrollo/staging/producción). En este modo, Fakenodo se levanta automáticamente como parte de la composición de servicios y no requiere intervención manual.
 
 **3. Entorno con Vagrant**
 
 Para replicar exactamente el entorno de producción en una máquina virtual:
 
 ```
+# Configurar variables de entorno
+cp .env.vagrant.example .env
+
 # Acceder a carpeta vagrant
 cd vagrant
 
@@ -424,7 +437,7 @@ vagrant ssh
 # El código se sincroniza automáticamente en /vagrant
 ```
 
-La configuración de Vagrant está optimizada para desarrollo con Ubuntu 22.04 LTS y provisiona automáticamente todas las dependencias mediante scripts de shell ubicados en `vagrant/`.
+La configuración de Vagrant está optimizada para desarrollo con Ubuntu 22.04 LTS y provisiona automáticamente todas las dependencias mediante scripts de shell ubicados en `vagrant/`. Fakenodo se levanta como parte del proceso de aprovisionamiento de la máquina virtual, por lo que está disponible inmediatamente tras el comando vagrant up.
 
 #### Rosemary CLI: Herramienta de Gestión del Proyecto
 
