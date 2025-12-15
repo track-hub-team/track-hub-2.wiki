@@ -466,11 +466,72 @@ Esto garantiza que todo el código integrado en trunk cumpla con los estándares
 
 Para ilustrar el proceso completo de evolución y gestión de la configuración del proyecto, se propone el siguiente ejercicio práctico:
 
-`**Requisito**`: Cambiar el título de la sección "Latest Datasets" por "Newest Datasets" en la página principal (`app/modules/public/templates/public/index.html`) para mejorar la consistencia terminológica de la aplicación.
+`Requisito`: Cambiar el título de la sección "Latest Datasets" por "Newest Datasets" en la página principal (`app/modules/public/templates/public/index.html`) para mejorar la consistencia terminológica de la aplicación.
 
 Este cambio, aunque simple, debe seguir el flujo completo de gestión de issues, creación de feature branch, implementación, commit con Conventional Commits, pull request, revisión de código, merge a trunk y despliegue automático en Staging y Producción.
 
 Para una descripción detallada paso a paso de cómo realizar este cambio, incluyendo comandos exactos y políticas de branching, consultar el documento **[Metodología de Gestión de Issues](https://github.com/track-hub-team/track-hub-2/wiki/Metodología-de-Gestión-de-Issues)** en la Wiki del proyecto.
+
+---
+
+### Conclusiones y Trabajo Futuro
+
+#### Conclusiones
+
+El desarrollo de TrackHub ha demostrado que es posible transformar una aplicación académica (UVLHub) en un producto desplegable y mantenible mediante la aplicación rigurosa de principios de Ingeniería de Software y DevOps. Las principales conclusiones del proyecto son:
+
+**1. Arquitectura Polimórfica Escalable**
+
+La decisión de implementar herencia polimórfica mediante Single Table Inheritance ha resultado exitosa, permitiendo que GPX y UVL coexistan sin duplicar infraestructura. Esta arquitectura facilita la incorporación de nuevos tipos de datasets (imágenes, datos tabulares, modelos 3D) sin modificar la lógica central del sistema.
+
+**2. CI/CD como Garante de Calidad**
+
+La implementación de pipelines automatizados ha elevado significativamente la calidad del código. El 70% de cobertura de tests, combinado con linters y análisis de seguridad automáticos, ha permitido detectar bugs antes de llegar a producción. La cultura de "si no pasa CI, no se mergea" se ha consolidado como práctica estándar del equipo.
+
+**3. Persistencia Sin Coste en Infraestructura Gratuita**
+
+La solución de sincronización Git automática (`sync_uploads.sh`) ha resuelto de forma elegante el problema de almacenamiento efímero en Render. Este patrón es replicable en otros proyectos con restricciones similares y demuestra que limitaciones técnicas pueden convertirse en oportunidades de innovación arquitectónica.
+
+**4. Colaboración Inter-Equipos Efectiva**
+
+La integración con track-hub-1 mediante cherry-pick, aunque inicialmente compleja, resultó en un aprendizaje valioso sobre gestión de dependencias entre repositorios y coordinación distribuida. El modelo de "integración por componentes" (CI de un equipo, CD del otro, Fakenodo compartido) maximizó la eficiencia sin generar dependencias bloqueantes.
+
+**5. Versionado Semántico como Ventaja Competitiva**
+
+El sistema de versionado completo (vX.Y.Z) con comparación de versiones es una funcionalidad diferenciadora que ningún otro repositorio de rutas GPS implementa actualmente. Esta característica posiciona a TrackHub como una plataforma orientada a investigadores y comunidades que requieren trazabilidad exhaustiva de sus datos.
+
+---
+
+#### Trabajo Futuro
+
+Para el curso 2026/2027, se proponen las siguientes mejoras prioritarias basadas en issues identificadas en el repositorio del proyecto base (EGCETSII/uvlhub):
+
+**1. Visualización Avanzada de Rutas GPX**
+
+Implementar mapas interactivos con Leaflet.js que muestren el perfil de elevación en tiempo real al pasar el cursor sobre la ruta. Añadir superposición de capas (satélite, topográfico, callejero) y marcadores de puntos de interés (POIs). Desarrollar heatmaps de actividad por zona geográfica para identificar rutas populares.
+
+**2. Sistema de Comunidades y Colaboración**
+
+Implementar el sistema de comunidades propuesto en las issues #99 (Exploration by communities) y #92 (Following users and communities). Permitir que grupos de usuarios compartan datasets privados, con funcionalidad de curador que aprueba inclusiones (#78). Sistema de notificaciones por email cuando una ruta es aceptada en una comunidad (#80). Esta funcionalidad consolidaría a TrackHub como plataforma colaborativa para grupos de investigación y clubes deportivos.
+
+**3. Exportación Multi-Formato**
+
+Soporte de exportación a formatos adicionales: KML (Google Earth), FIT (Garmin), TCX (Strava). Desarrollar API REST pública con autenticación mediante API keys (#96) para que aplicaciones externas consuman datasets. Implementar rate limiting para controlar el uso de recursos.
+
+**4. Almacenamiento Escalable**
+
+Migrar de sincronización Git a un bucket S3-compatible (AWS S3, DigitalOcean Spaces, Cloudflare R2) para manejar datasets de gran tamaño (>1GB). Implementar compresión automática de archivos GPX y caché de previsualizaciones. Esta mejora eliminaría la dependencia de Git LFS y permitiría escalar sin límites de almacenamiento.
+
+**5. Funcionalidades Adicionales de Valor**
+
+Basándose en las issues del repositorio upstream, se identifican como prioritarias:
+- **Contador de descargas** (#105): Métrica de popularidad que incentiva la contribución de rutas de calidad.
+- **Sistema de comentarios** (#101): Feedback colaborativo para mejorar la descripción y calidad de rutas.
+- **Trending datasets** (#100): Sección destacada con rutas más descargadas/populares de la última semana.
+- **Recomendaciones automáticas** (#98): Algoritmo de sugerencia de rutas similares basado en ubicación, dificultad y tipo de actividad.
+
+Estas mejoras consolidarían a TrackHub como la plataforma de referencia para gestión académica y comunitaria de rutas GPS, manteniendo el compromiso con Open Science y la calidad del software.
+
 
 
 
