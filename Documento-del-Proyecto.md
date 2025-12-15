@@ -323,3 +323,44 @@ Implementación del microservicio **Fakenodo** como requisito obligatorio del pr
 
 Fakenodo fue desplegado en Render ([https://fakenodo.onrender.com](https://fakenodo.onrender.com)) como infraestructura compartida entre ambos equipos, configurándose mediante la variable de entorno `ZENODO_BASE_URL`. Esta solución cumple con el requisito de proporcionar un servicio configurable que permite desarrollar y operar TrackHub sin dependencias de la API oficial de Zenodo ni sus restricciones de cuota.
 
+---
+
+## 6. Visión Global del Proceso de Desarrollo
+
+El desarrollo de TrackHub se ha estructurado siguiendo una metodología de **Integración y Despliegue Continuo (CI/CD)** con **Trunk-Based Development**, donde cada cambio debe pasar por un pipeline automatizado de validaciones antes de alcanzar producción. Este enfoque garantiza que el código en la rama principal (`trunk`) esté siempre en un estado desplegable, minimizando riesgos y acelerando el ciclo de entrega.
+
+El flujo de trabajo completo se apoya en un ecosistema de herramientas integradas:
+
+- **Git/GitHub**: Control de versiones distribuido y gestión de repositorio remoto.
+- **GitHub Projects**: Tablero Kanban para gestión de Work Items (issues) con estados *Backlog*, *In Progress*, *Done*.
+- **Rosemary CLI**: Herramienta de DiversoLab para scaffolding de módulos, ejecución de tests, gestión de migraciones y composición de entornos.
+- **GitHub Actions**: Orquestador de pipelines CI/CD que ejecuta linters, tests, análisis de seguridad y despliegues automáticos.
+- **Docker/Docker Hub**: Contenerización de la aplicación y registro de imágenes para despliegues reproducibles.
+- **Render**: Plataforma PaaS para despliegue automático de contenedores en entornos Staging y Producción.
+- **MariaDB**: Base de datos relacional gestionada por Filess.io con backups automáticos.
+- **Pre-commit hooks**: Validaciones locales (flake8, black, isort) que se ejecutan antes de cada commit.
+
+A continuación se describe el ciclo completo que sigue cualquier cambio desde su concepción hasta su puesta en producción, ilustrando cómo estas herramientas se integran en un flujo cohesivo y automatizado.
+
+---
+
+### Entorno de desarrollo
+
+
+---
+
+### Ejercicio de Propuesta de Cambio
+
+Para ilustrar el proceso completo de evolución y gestión de la configuración del proyecto, se propone el siguiente ejercicio práctico:
+
+`**Requisito**`: Cambiar el título de la sección "Latest Datasets" por "Newest Datasets" en la página principal (`app/modules/public/templates/public/index.html`) para mejorar la consistencia terminológica de la aplicación.
+
+Este cambio, aunque simple, debe seguir el flujo completo de gestión de issues, creación de feature branch, implementación, commit con Conventional Commits, pull request, revisión de código, merge a trunk y despliegue automático en Staging y Producción.
+
+Para una descripción detallada paso a paso de cómo realizar este cambio, incluyendo comandos exactos y políticas de branching, consultar el documento **[Metodología de Gestión de Issues](https://github.com/track-hub-team/track-hub-2/wiki/)** en la Wiki del proyecto.
+
+
+
+
+
+
